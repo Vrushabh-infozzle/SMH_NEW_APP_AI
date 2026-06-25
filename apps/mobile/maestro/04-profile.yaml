@@ -1,0 +1,19 @@
+# Login → tap the Profile tab → profile screen renders from /api/v1/me.
+appId: com.starmagic.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Begin your journey"
+    timeout: 90000
+- tapOn: "Sign in"
+- assertVisible: "Login"
+- tapOn: "Login"
+- extendedWaitUntil:
+    visible: "The Diamond Spark"
+    timeout: 30000
+# Tabs are icon-only (no text label) → tap the Profile icon by position (far-right of the tab bar).
+- tapOn:
+    point: "78%,92%"
+- takeScreenshot: 04-profile
+

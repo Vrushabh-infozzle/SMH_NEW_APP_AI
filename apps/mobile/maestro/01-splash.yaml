@@ -1,0 +1,10 @@
+# Splash / welcome screen renders with its CTAs.
+appId: com.starmagic.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Begin your journey"
+    timeout: 90000
+- assertVisible: "Sign in"
+- takeScreenshot: 01-splash

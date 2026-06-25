@@ -1,0 +1,30 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@/assets/*": [
+        "./assets/*"
+      ],
+      "@starmagic/shared": [
+        "../../packages/shared/src"
+      ],
+      "@starmagic/shared/*": [
+        "../../packages/shared/src/*"
+      ],
+      "@starmagic/ui": [
+        "../../packages/ui/src"
+      ],
+      "@starmagic/ui/*": [
+        "../../packages/ui/src/*"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx"
+  ]
+}

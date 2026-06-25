@@ -1,0 +1,11 @@
+# Auto-HTTPS reverse proxy. Set API_DOMAIN/CMS_DOMAIN in infra/.env.
+# Local: API_DOMAIN=localhost serves over HTTP on :80.
+
+{$API_DOMAIN:localhost} {
+	reverse_proxy api:3000
+}
+
+# Phase 3 — Payload CMS admin:
+# {$CMS_DOMAIN} {
+# 	reverse_proxy cms:3001
+# }

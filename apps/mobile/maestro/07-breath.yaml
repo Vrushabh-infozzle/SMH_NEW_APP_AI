@@ -1,0 +1,29 @@
+# Login → side menu → Breath Pacer → list renders the 5 live presets from GET /breath/presets.
+appId: com.starmagic.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Begin your journey"
+    timeout: 90000
+- tapOn: "Sign in"
+- assertVisible: "Login"
+- tapOn: "Login"
+- extendedWaitUntil:
+    visible: "The Diamond Spark"
+    timeout: 30000
+# Open the side menu (icon-only hamburger, top-left) → Breath Pacer.
+- tapOn:
+    point: "10%,9%"
+- extendedWaitUntil:
+    visible: "Breath Pacer"
+    timeout: 15000
+- tapOn: "Breath Pacer"
+# Each preset card exposes its title as the button's accessibilityLabel (children are hidden) →
+# assert the exact titles from GET /breath/presets.
+- extendedWaitUntil:
+    visible: "Pyramid Breathing"
+    timeout: 20000
+- assertVisible: "Fire Breathing"
+- assertVisible: "Pineal Gland Activation"
+- takeScreenshot: 07-breath

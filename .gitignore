@@ -1,0 +1,28 @@
+# deps
+node_modules/
+.pnpm-store/
+
+# expo / RN
+.expo/
+dist/
+web-build/
+ios/
+android/
+*.orig.*
+.metro-health-check*
+
+# native
+*.keystore
+!debug.keystore
+
+# turbo / build
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# env & os
+.env*.local
+.DS_Store
+*.log
+npm-debug.*
+yarn-error.*

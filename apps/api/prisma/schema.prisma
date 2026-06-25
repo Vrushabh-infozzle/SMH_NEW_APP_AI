@@ -1,0 +1,446 @@
+// Star Magic Healing — Postgres schema (Phase 0 base).
+// Auth tables follow Better Auth's expected shape (run `pnpm auth:generate` to re-sync
+// after changing auth plugins). Feature tables are added per flow (BUILD-PLAN-BY-FLOW.md).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────  Better Auth  ─────────────────────────────
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Star Magic profile extension (additionalFields in better-auth config)
+  phone      String?
+  bio        String?
+  country    String?
+  city       String?
+  location   String?
+  membership String   @default("free") // free | lite | core (server-authoritative; synced from subscriptions)
+  isAnonymous Boolean? // guest sessions (anonymous plugin)
+
+  sessions          Session[]
+  accounts          Account[]
+  coinLedger        CoinLedger[]
+  practice          PracticeSession[]
+  habits            Habit[]
+  challengeProgress UserChallengeProgress[]
+  nutritionGoal     NutritionGoal?
+  meals             Meal[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String? // local password hash (scrypt; legacy phpass/bcrypt accepted on migration)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+// ─────────────────────────────  Platform  ─────────────────────────────
+
+/// Idempotency keys for payments / coins / webhooks (F0.2).
+model IdempotencyKey {
+  key       String   @id
+  scope     String
+  response  Json?
+  createdAt DateTime @default(now())
+
+  @@map("idempotency_keys")
+}
+
+/// Append-only coin ledger — Magic Coins (MGC) are server-authoritative (F6.1).
+/// Balance = SUM(amount); never mutate a row, only append. Idempotent earns key off
+/// (user_id, source, source_id) so completing the same lesson/day twice can't double-award.
+model CoinLedger {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  amount    Int // signed: +earn, -spend
+  kind      String // earn | spend
+  title     String
+  detail    String   @default("")
+  icon      String   @default("Coins")
+  source    String   @default("manual") // lesson | meditation | challenge | streak | redeem | welcome | manual
+  sourceId  String?  @map("source_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Idempotency for awards carrying a source ref. (NULL source_id rows are unconstrained —
+  // Postgres treats NULLs as distinct — so manual/welcome grants aren't deduped.)
+  @@unique([userId, source, sourceId])
+  @@index([userId, createdAt])
+  @@map("coin_ledger")
+}
+
+/// One row per completed practice (meditation/wellness/…) — F3.6. Append-only log that
+/// drives profile stats (sessions/minutes), streaks (F5.5) and "continue" (F3.5). Each row
+/// is the idempotency anchor for its coin award (coin_ledger.source_id = practice_session.id).
+model PracticeSession {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  contentId   String?  @map("content_id")
+  kind        String   @default("meditation") // meditation | light_language | teaching | wellness
+  durationSec Int      @default(0) @map("duration_sec")
+  coinsEarned Int      @default(0) @map("coins_earned")
+  completedAt DateTime @default(now()) @map("completed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, completedAt])
+  @@map("practice_sessions")
+}
+
+// ───────────────────────────  Practice (Phase 5)  ───────────────────────────
+
+/// Habit (F5.2). done_today / streak / week_dots / grid_days all derive from HabitLog rows.
+model Habit {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  title       String
+  icon        String   @default("Sparkles")
+  frequency   String   @default("Daily")
+  notes       String   @default("")
+  coinsReward Int      @default(5) @map("coins_reward")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs HabitLog[]
+
+  @@index([userId])
+  @@map("habits")
+}
+
+model HabitLog {
+  id      String  @id @default(cuid())
+  habitId String  @map("habit_id")
+  userId  String  @map("user_id")
+  logDate String  @map("log_date") // YYYY-MM-DD
+  done    Boolean @default(true)
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, logDate])
+  @@index([userId, logDate])
+  @@map("habit_logs")
+}
+
+/// Challenge (F5.3). One "active" challenge per user; per-day done lives in UserChallengeProgress.
+model Challenge {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @default("")
+  totalDays   Int      @map("total_days")
+  rewards     Json     @default("[]") // [{id,title,detail,when,amount,currency}]
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  days     ChallengeDay[]
+  progress UserChallengeProgress[]
+
+  @@map("challenges")
+}
+
+model ChallengeDay {
+  id             String @id @default(cuid())
+  challengeId    String @map("challenge_id")
+  day            Int
+  title          String
+  subtitle       String @default("")
+  challengeTitle String @map("challenge_title")
+  coinsReward    Int    @default(25) @map("coins_reward")
+  items          Json   @default("[]") // [{id,title,meta,image}]
+
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@unique([challengeId, day])
+  @@map("challenge_days")
+}
+
+model UserChallengeProgress {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  challengeId String   @map("challenge_id")
+  day         Int
+  done        Boolean  @default(true)
+  completedAt DateTime @default(now()) @map("completed_at")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, challengeId, day])
+  @@map("user_challenge_progress")
+}
+
+/// Nutrition (F5.4). No coins — calorie/macro tracking only.
+model NutritionGoal {
+  userId      String @id @map("user_id")
+  calorieGoal Int    @default(2000) @map("calorie_goal")
+  proteinGoal Int    @default(140) @map("protein_goal")
+  carbsGoal   Int    @default(250) @map("carbs_goal")
+  fatGoal     Int    @default(70) @map("fat_goal")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("nutrition_goals")
+}
+
+model Meal {
+  id       String   @id @default(cuid())
+  userId   String   @map("user_id")
+  logDate  String   @map("log_date") // YYYY-MM-DD
+  name     String
+  kcal     Int      @default(0)
+  mealType String   @default("snack") @map("meal_type")
+  protein  Int      @default(0)
+  carbs    Int      @default(0)
+  fat      Int      @default(0)
+  image    String   @default("")
+  loggedAt DateTime @default(now()) @map("logged_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, logDate])
+  @@map("meals")
+}
+
+// ───────────────────────────  Engagement / Support / Notifications  ───────────────────────────
+
+model BlogSave {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  postId    String   @map("post_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, postId])
+  @@map("blog_saves")
+}
+
+model SupportTicket {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  subject    String
+  message    String
+  email      String   @default("")
+  category   String?
+  status     String   @default("open")
+  deviceInfo Json     @default("{}") @map("device_info")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("support_tickets")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  icon      String   @default("Sparkles")
+  title     String
+  body      String   @default("")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+// ───────────────────────────  Commerce (Phase 9)  ───────────────────────────
+
+model Booking {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  eventId     String   @map("event_id")
+  eventTitle  String   @map("event_title")
+  date        String
+  image       String
+  ticketPrice Float    @map("ticket_price")
+  fees        Json     @default("[]")
+  total       Float
+  status      String   @default("confirmed")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("bookings")
+}
+
+model CartItem {
+  id        String @id
+  userId    String @map("user_id")
+  title     String
+  subtitle  String @default("")
+  price     Float
+  qty       Int    @default(1)
+  image     String @default("")
+  sortOrder Int    @default(0) @map("sort_order")
+
+  @@index([userId])
+  @@map("cart_items")
+}
+
+model Order {
+  id     String   @id
+  userId String   @map("user_id")
+  items  Json     @default("[]")
+  total  Float
+  status String   @default("confirmed")
+  date   DateTime @default(now())
+
+  @@index([userId])
+  @@map("orders")
+}
+
+model LessonProgress {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  lessonId    String   @map("lesson_id")
+  completed   Boolean  @default(true)
+  completedAt DateTime @default(now()) @map("completed_at")
+
+  @@unique([userId, lessonId])
+  @@map("lesson_progress")
+}
+
+model PaymentMethod {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  brand     String
+  last4     String
+  expiry    String
+  isDefault Boolean  @default(false) @map("is_default")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("payment_methods")
+}
+
+// ───────────────────────────  Community (Phase 8)  ───────────────────────────
+
+model Story {
+  id        String      @id
+  name      String
+  avatar    String
+  sortOrder Int         @default(0) @map("sort_order")
+  views     StoryView[]
+
+  @@map("stories")
+}
+
+model StoryView {
+  id      String @id @default(cuid())
+  storyId String @map("story_id")
+  userId  String @map("user_id")
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@unique([storyId, userId])
+  @@map("story_views")
+}
+
+model Post {
+  id            String   @id @default(cuid())
+  authorName    String   @map("author_name")
+  authorAvatar  String   @map("author_avatar")
+  tag           String   @default("")
+  text          String
+  image         String?
+  likesCount    Int      @default(0) @map("likes_count")
+  commentsCount Int      @default(0) @map("comments_count")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  likes    PostLike[]
+  comments Comment[]
+
+  @@map("posts")
+}
+
+model PostLike {
+  id     String @id @default(cuid())
+  postId String @map("post_id")
+  userId String @map("user_id")
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@map("post_likes")
+}
+
+model Comment {
+  id           String   @id @default(cuid())
+  postId       String   @map("post_id")
+  authorName   String   @map("author_name")
+  authorAvatar String   @map("author_avatar")
+  text         String
+  likes        Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@map("comments")
+}
+
+model PostReport {
+  id         String   @id @default(cuid())
+  postId     String   @map("post_id")
+  reporterId String   @map("reporter_id")
+  reason     String   @default("")
+  detail     String   @default("")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("post_reports")
+}

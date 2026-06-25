@@ -1,0 +1,20 @@
+# Live login + home renders from the Phase-3 backend.
+# Login (prefilled jerry@cosmos.com / cosmos123, seeded) → home loads /api/v1/home/feed →
+# the seeded featured meditation "The Diamond Spark" appears.
+appId: com.starmagic.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Begin your journey"
+    timeout: 90000
+- tapOn: "Sign in"
+- assertVisible: "Welcome back"
+- assertVisible: "Login"
+- tapOn: "Login"
+# Home loaded from /api/v1/home/feed → seeded featured meditation appears (proves auth + content).
+- extendedWaitUntil:
+    visible: "The Diamond Spark"
+    timeout: 30000
+- assertVisible: "Infinity Library"
+- takeScreenshot: 02-home-live

@@ -1,0 +1,40 @@
+# F3.6 end-to-end: login → open a meditation → player autoplays → on finish it POSTs
+# /content/:id/complete (server awards coins) → /rewards celebration ("Day N complete").
+#
+# REQUIRES a short audio so the session finishes within the test. Before running:
+#   UPDATE content_items SET audio_url='https://raw.githubusercontent.com/anars/blank-audio/master/5-seconds-of-silence.mp3' WHERE id='freq-spa';
+# (the production seed uses a full-length track, which won't finish during the test).
+appId: com.starmagic.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Begin your journey"
+    timeout: 90000
+- tapOn: "Sign in"
+- assertVisible: "Login"
+- tapOn: "Login"
+- extendedWaitUntil:
+    visible: "The Diamond Spark"
+    timeout: 30000
+# Open the first "Recommended for you" session (Frequency of Stillness → /session/freq-spa).
+- scrollUntilVisible:
+    element:
+      text: "Recommended for you"
+    direction: DOWN
+    timeout: 20000
+# Cards live in a horizontal ScrollView (text match is unreliable there) → tap the first card by position.
+- tapOn:
+    point: "22%, 62%"
+- extendedWaitUntil:
+    visible: "Begin Session"
+    timeout: 20000
+- tapOn: "Begin Session"
+# Player autoplays the (short) track; on finish didJustFinish → POST /content/:id/complete
+# (server awards coins) → router.replace('/rewards'). The celebration shows the day-complete
+# card. (No "NOW PLAYING" assert — a short clip can finish before it'd be observable.)
+- extendedWaitUntil:
+    visible: "View my rewards"
+    timeout: 45000
+- assertVisible: "Magic Coins"
+- takeScreenshot: 06-reward

@@ -1,0 +1,28 @@
+# Login → open side menu (hamburger) → Magic Coins → wallet renders live /coins/* (balance + history).
+appId: com.starmagic.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Begin your journey"
+    timeout: 90000
+- tapOn: "Sign in"
+- assertVisible: "Login"
+- tapOn: "Login"
+- extendedWaitUntil:
+    visible: "The Diamond Spark"
+    timeout: 30000
+# Hamburger is an icon-only Pressable in the top-left of the home header → tap by position.
+- tapOn:
+    point: "10%,9%"
+- extendedWaitUntil:
+    visible: "Magic Coins"
+    timeout: 15000
+- tapOn: "Magic Coins"
+# Wallet screen: balance card (/coins/wallet) + history list (/coins/history).
+- extendedWaitUntil:
+    visible: "Magic Coins Balance"
+    timeout: 20000
+- assertVisible: "Earn history"
+- assertVisible: "Morning ritual complete"
+- takeScreenshot: 05-coins

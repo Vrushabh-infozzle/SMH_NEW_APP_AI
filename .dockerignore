@@ -1,0 +1,14 @@
+**/node_modules
+**/.git
+**/.turbo
+**/dist
+**/.next
+**/.expo
+apps/mobile/android
+apps/mobile/ios
+apps/mobile/.expo
+**/*.log
+**/.env
+infra/backups
+design-ref
+assets

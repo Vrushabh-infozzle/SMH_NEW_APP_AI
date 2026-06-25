@@ -1,0 +1,59 @@
+[
+ {
+  "title": "Fearless Focus - 28th June 2026, Online",
+  "slug": "3279258",
+  "date": "<span class=\"tribe-event-date-start\">June 28 @ 3:00 pm</span> - <span class=\"tribe-event-time\">4:30 pm</span>",
+  "time": "",
+  "price": 0,
+  "imageUrl": "https://www.starmagichealing.org/wp-content/uploads/2025/10/Infinity_Fearless-Focus_v2-1024x576.jpg",
+  "location": "Online (Zoom)",
+  "type": "Live Event",
+  "about": "",
+  "spotsLeft": "",
+  "host": {
+   "name": "Star Magic",
+   "role": "Host",
+   "avatar": ""
+  },
+  "agenda": [],
+  "order": 0
+ },
+ {
+  "title": "Frequency Spa - 29th June 2026, Online",
+  "slug": "3279115",
+  "date": "<span class=\"tribe-event-date-start\">June 29 @ 5:00 pm</span> - <span class=\"tribe-event-time\">5:30 pm</span>",
+  "time": "",
+  "price": 0,
+  "imageUrl": "https://www.starmagichealing.org/wp-content/uploads/2025/10/Infinity_Frequency-Spa_v2-1-1024x576.jpg",
+  "location": "Online (Zoom)",
+  "type": "Live Event",
+  "about": "",
+  "spotsLeft": "",
+  "host": {
+   "name": "Star Magic",
+   "role": "Host",
+   "avatar": ""
+  },
+  "agenda": [],
+  "order": 1
+ },
+ {
+  "title": "Weekly Meditation Group - 1st July 2026, Online",
+  "slug": "3279226",
+  "date": "<span class=\"tribe-event-date-start\">July 1 @ 6:00 pm</span> - <span class=\"tribe-event-time\">7:00 pm</span>",
+  "time": "",
+  "price": 0,
+  "imageUrl": "https://www.starmagichealing.org/wp-content/uploads/2025/10/Infinity_Weekly-Group-Meditation-1024x576.jpg",
+  "location": "Online (Zoom)",
+  "type": "Live Event",
+  "about": "",
+  "spotsLeft": "",
+  "host": {
+   "name": "Star Magic",
+   "role": "Host",
+   "avatar": ""
+  },
+  "agenda": [],
+  "order": 2
+ }
+]

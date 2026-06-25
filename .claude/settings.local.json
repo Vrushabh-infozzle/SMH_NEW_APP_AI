@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Volumes/Development/upworks/**)",
+      "Read(//Volumes/Development/**)"
+    ]
+  }
+}

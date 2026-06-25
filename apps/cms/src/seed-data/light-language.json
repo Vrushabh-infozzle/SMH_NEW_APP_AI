@@ -1,0 +1,50 @@
+[
+ {
+  "title": "Lyran Courage Code",
+  "legacyId": 3285111,
+  "type": "light_language",
+  "cat": "light-language",
+  "duration": "",
+  "tierRequired": "free",
+  "imageUrl": "https://www.starmagichealing.org/wp-content/uploads/2026/06/PHOTO-2026-04-28-01-33-34.jpg",
+  "posterImageMedium": "https://www.starmagichealing.org/wp-content/uploads/2026/06/PHOTO-2026-04-28-01-33-34.jpg",
+  "audioUrl": "https://www.starmagichealing.org/wp-content/uploads/2026/06/Lyran-courage-codes-.mp3",
+  "description": ""
+ },
+ {
+  "title": "Vitality Code",
+  "legacyId": 3268254,
+  "type": "light_language",
+  "cat": "light-language",
+  "duration": "",
+  "tierRequired": "free",
+  "imageUrl": "https://www.starmagichealing.org/wp-content/uploads/2026/03/VITALITY-CODE.jpg",
+  "posterImageMedium": "https://www.starmagichealing.org/wp-content/uploads/2026/03/VITALITY-CODE.jpg",
+  "audioUrl": "https://www.starmagichealing.org/wp-content/uploads/2026/03/VITALITY-CODEM-LL.mp3",
+  "description": ""
+ },
+ {
+  "title": "Cosmic Cleanse by Noemie",
+  "legacyId": 3267298,
+  "type": "light_language",
+  "cat": "light-language",
+  "duration": "",
+  "tierRequired": "free",
+  "imageUrl": "https://www.starmagichealing.org/wp-content/uploads/2026/02/PHOTO-2026-02-16-16-16-51.jpg",
+  "posterImageMedium": "https://www.starmagichealing.org/wp-content/uploads/2026/02/PHOTO-2026-02-16-16-16-51.jpg",
+  "audioUrl": "https://www.starmagichealing.org/wp-content/uploads/2026/02/COSMIC-CLEANSE-LL.mp3",
+  "description": ""
+ },
+ {
+  "title": "Inner Peace",
+  "legacyId": 3265797,
+  "type": "light_language",
+  "cat": "light-language",
+  "duration": "",
+  "tierRequired": "free",
+  "imageUrl": "https://www.starmagichealing.org/wp-content/uploads/2026/02/INNER-PEACE-1s-logo-1.jpg",
+  "posterImageMedium": "https://www.starmagichealing.org/wp-content/uploads/2026/02/INNER-PEACE-1s-logo-1.jpg",
+  "audioUrl": "https://www.starmagichealing.org/wp-content/uploads/2026/02/INNER-PEACE-LL.mp3",
+  "description": ""
+ }
+]
